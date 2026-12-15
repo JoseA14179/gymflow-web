@@ -1,27 +1,49 @@
 import { getClients, saveClients } from './services/storage.services';
 import { Client } from './types/client.types';
 
+const CLIENTES_DEMO: Client[] = [
+    { id: '1', name: 'María García', email: 'maria.garcia@ejemplo.com', estadoEntrenamiento: 'Inactivo', objetivo: 'Hipertrofia' },
+    { id: '2', name: 'Carlos Rodríguez', email: 'carlos.rodriguez@ejemplo.com', estadoEntrenamiento: 'Activo', objetivo: 'Hipertrofia' },
+    { id: '3', name: 'Ana Martínez', email: 'ana.martinez@ejemplo.com', estadoEntrenamiento: 'Activo', objetivo: 'Hipertrofia' },
+    { id: '4', name: 'David López', email: 'david.lopez@ejemplo.com', estadoEntrenamiento: 'Inactivo', objetivo: 'Hipertrofia' },
+];
+
 document.addEventListener('DOMContentLoaded', () => {
-    const clients: Client[] = getClients();
-    console.log("Clientes cargados: ", clients);
-})
+    let clients: Client[] = getClients();
+    if (clients.length === 0) {
+        clients = CLIENTES_DEMO;
+        saveClients(clients);
+    }
+    renderClientes(clients);
+
+    const buscador = document.getElementById('buscar-cliente') as HTMLInputElement | null;
+    buscador?.addEventListener('input', () => {
+        const texto = buscador.value.trim().toLowerCase();
+        const filtrados = clients.filter((client) =>
+            client.name.toLowerCase().includes(texto) ||
+            client.email.toLowerCase().includes(texto)
+        );
+        renderClientes(filtrados);
+    });
+});
 
 export function renderClientes(clients: Client[]) {
-    const  listaClientes = document.getElementById('lista-clientes');
+    const listaClientes = document.getElementById('lista-clientes');
     if (!listaClientes) return;
 
     listaClientes.innerHTML = "";
 
     clients.forEach(client => {
         const li = document.createElement('li');
+        const estadoClase = client.estadoEntrenamiento.toLowerCase();
 
         li.innerHTML = `
-        <a href="#"> 
+        <a href="#">
                     <div class="nombre">
                         <span>${client.name}</span>
                     </div>
                     <div class="detalles">
-                        <span class="inactivo">Inactivo</span>
+                        <span class="${estadoClase}">${client.estadoEntrenamiento}</span>
                         <span class="objetivo">${client.objetivo}</span>
                     </div>
                     <div class="ultima-sesion">
@@ -44,6 +66,8 @@ export function renderClientes(clients: Client[]) {
                 </a>
                 `;
 
-                listaClientes.appendChild(li);
+        listaClientes.appendChild(li);
     });
-}  
+
+    (window as unknown as { lucide?: { createIcons(): void } }).lucide?.createIcons();
+}
