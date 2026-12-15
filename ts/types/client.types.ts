@@ -2,7 +2,7 @@ export interface Client {
     id: string;
     name: string;
     email: string;
-    estadoEntrenamiento: string;
+    estadoEntrenamiento: "Activo" | "Inactivo";
     objetivo: string;
 }
 
