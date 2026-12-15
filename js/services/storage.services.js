@@ -1,14 +1,16 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.getClients = getClients;
-exports.saveClients = saveClients;
-const client_types_1 = require("../types/client.types");
 const STORAGE_KEY = 'gymflow_clients';
-function getClients() {
+export function getClients() {
     const data = localStorage.getItem(STORAGE_KEY);
-    return data ? JSON.parse(data) : [];
+    if (!data)
+        return [];
+    try {
+        const parsed = JSON.parse(data);
+        return Array.isArray(parsed) ? parsed : [];
+    }
+    catch {
+        return [];
+    }
 }
-function saveClients(clients) {
+export function saveClients(clients) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
 }
-//# sourceMappingURL=storage.services.js.map
